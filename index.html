@@ -152,7 +152,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 <script>
 /* ===== КОНСТАНТЫ ===== */
 const SUPABASE_URL = 'https://vneqajwpvftzdajbsinq.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZuZXFhandwdmZ0emRhamJzaW5xIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwNDM4ODMsImV4cCI6MjExMzYxOTg4M30.p1N57LyNUzhSF0KYiySGmUpqMXeXkikB2_LSu3dc3qA';
+const SUPABASE_KEY = 'sb_publishable_jx2hvASGtJ4PQAvsl0gEUg_lPlzcZSH';
 const ADMIN_TG_ID  = 7813226211;
 const FALLBACK_PASS = 'change-me-now';
 const BUCKET = 'product-images';
@@ -165,14 +165,18 @@ const CURS = {
   USDT:{bg:'#26a17b',s:'₮',name:'Tether'}
 };
 const DEFAULT_SETTINGS = {
-  id:1, banner_text:'', owner_username:'', channel_url:'',
+  id:1, banner_text:'', owner_username:'xoecs', channel_url:'',
   pay_belarusbank:true, pay_erip:true, pay_ru_card:false, pay_crypto:true,
   order_template:'Здравствуйте! Хочу оформить заказ: {title}\nСумма: {price}\nОплата: {payment}'
 };
 
 /* ===== СОСТОЯНИЕ ===== */
 const tg = window.Telegram?.WebApp;
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const plainFetch = (url, opts = {}) => {
+  if (opts.headers instanceof Headers) opts = {...opts, headers: Object.fromEntries(opts.headers.entries())};
+  return fetch(url, opts);
+};
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { global: { fetch: plainFetch } });
 const S = { products:[], settings:{...DEFAULT_SETTINGS}, cat:'all', q:'', cur:'BYN', admin:false };
 
 /* ===== УТИЛИТЫ ===== */
@@ -215,7 +219,9 @@ async function loadAll(){
     sb.from('store_settings').select('*').eq('id', 1).maybeSingle()
   ]);
   if (p.error) toast('Ошибка загрузки товаров: ' + p.error.message); else S.products = p.data || [];
-  if (s.error) toast('Ошибка загрузки настроек'); else if (s.data) S.settings = {...DEFAULT_SETTINGS, ...s.data};
+  if (s.error) { console.error(s.error); toast('Настройки: ' + s.error.message); }
+  else if (s.data) S.settings = {...DEFAULT_SETTINGS, ...s.data};
+  if (p.error) console.error(p.error);
 }
 
 /* ===== РЕНДЕР ВИТРИНЫ ===== */
