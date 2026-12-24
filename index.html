@@ -21,14 +21,12 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-bottom:18px}
 .brand b{display:block;font-size:17px;letter-spacing:-.02em;line-height:1}
 .brand small{display:block;font-size:12px;color:var(--muted);margin-top:4px}
-.logo{justify-self:center;font-weight:800;font-size:18px;letter-spacing:-.03em;padding:8px 14px;border-radius:14px;background:var(--white);color:#050507}
+.logo{justify-self:center;color:var(--text);display:flex;align-items:center;justify-content:center;height:44px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.logo svg{width:84px;height:auto;display:block;transition:opacity .2s}
+.logo:active svg{opacity:.6}
 .hbtns{justify-self:end;display:flex;gap:8px}
 .pill{height:38px;padding:0 16px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:500;white-space:nowrap}
 .icon-btn{width:38px;padding:0}
-.search{position:relative;margin-bottom:12px}
-.search input{width:100%;height:50px;border-radius:999px;padding:0 18px 0 46px;outline:none;font-size:16px;background:var(--glass);border:1px solid var(--stroke);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
-.search input::placeholder{color:var(--muted)}
-.search svg{position:absolute;left:18px;top:50%;transform:translateY(-50%);opacity:.6}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
 .chip{height:40px;padding:0 18px;border-radius:999px;font-size:14px;white-space:nowrap}
 .chip.on{background:var(--white);color:#050507;border-color:transparent}
@@ -63,6 +61,8 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .about h2{margin:0 0 10px;font-size:28px;letter-spacing:-.03em}
 .about p{color:var(--muted);line-height:1.6;font-size:15px;margin:0 0 14px}
 .about .btn-main{margin-top:6px}
+.owner-plate{display:inline-flex;gap:6px;align-items:center;padding:8px 14px;border-radius:999px;font-size:13px;color:var(--muted);margin:0 0 16px}
+.owner-plate b{color:var(--text);font-weight:600}
 .dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;gap:4px;padding:6px;border-radius:999px;width:min(340px,calc(100% - 32px));background:rgba(20,20,26,.55);border:1px solid var(--stroke);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);box-shadow:0 12px 40px rgba(0,0,0,.5)}
 .dock button{flex:1;height:48px;border-radius:999px;font-size:15px;font-weight:600;color:var(--muted);display:flex;align-items:center;justify-content:center}
 .dock button.on{background:rgba(255,255,255,.12);color:var(--text);box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
@@ -101,6 +101,11 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .tabs2{display:flex;gap:8px;margin-bottom:16px}
 .tabs2 button{flex:1;height:42px}
 .sel{background:var(--white)!important;color:#050507!important;border-color:transparent!important}
+.catlist{margin-bottom:8px}
+.catrow{display:flex;gap:6px;align-items:center;padding:8px;border-radius:18px;margin-bottom:8px}
+.catrow input,.catadd input{flex:1;min-width:0;background:rgba(255,255,255,.05);border:1px solid var(--stroke);border-radius:12px;padding:8px 10px;font-size:14px;outline:none}
+.catfixed{flex:1;font-size:14px;color:var(--muted);padding-left:6px}
+.catadd{display:flex;gap:6px;margin-top:6px}
 .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);padding:12px 18px;border-radius:999px;z-index:99;font-size:14px;background:rgba(30,30,36,.92);border:1px solid var(--stroke);opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%;text-align:center}
 .toast.show{opacity:1}
 .price-view{margin-bottom:16px}
@@ -112,9 +117,27 @@ button{cursor:pointer;border:0;background:none;padding:0}
 <div class="wrap">
   <header class="header">
     <div class="brand"><b>criptle</b><small>store</small></div>
-    <div class="logo">criptle.</div>
+    <div class="logo" id="logo" aria-label="criptle">
+      <svg viewBox="140 250 790 530" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="criptle">
+        <defs>
+          <mask id="criptleCut" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+            <rect width="1024" height="1024" fill="#fff"/>
+            <circle cx="315" cy="388" r="42" fill="#000"/>
+            <rect x="288" y="330" width="54" height="30" fill="#000"/>
+            <circle cx="652" cy="625" r="40" fill="#000"/>
+            <rect x="622" y="620" width="60" height="60" fill="#000"/>
+            <text x="512" y="556" text-anchor="middle" font-family="Inter, Helvetica, Arial, sans-serif" font-weight="800" font-size="138" letter-spacing="-5" fill="#000">criptle.</text>
+          </mask>
+        </defs>
+        <g mask="url(#criptleCut)" fill="currentColor">
+          <rect x="145" y="345" width="680" height="328"/>
+          <circle cx="652" cy="295" r="42"/><rect x="620" y="300" width="64" height="50"/>
+          <circle cx="862" cy="510" r="50"/><rect x="800" y="480" width="50" height="60"/>
+          <circle cx="315" cy="720" r="42"/><rect x="290" y="660" width="50" height="60"/>
+        </g>
+      </svg>
+    </div>
     <div class="hbtns">
-      <button class="pill glass" data-act="tab" data-to="about">О нас</button>
       <button id="gear" class="pill glass icon-btn" data-act="settings" aria-label="Настройки" hidden>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
       </button>
@@ -122,10 +145,6 @@ button{cursor:pointer;border:0;background:none;padding:0}
   </header>
 
   <main id="shop">
-    <div class="search">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="Поиск товаров" autocomplete="off">
-    </div>
     <div id="chips" class="chips"></div>
     <div id="banner"></div>
     <div id="cathead" class="cathead"></div>
@@ -133,18 +152,18 @@ button{cursor:pointer;border:0;background:none;padding:0}
   </main>
 
   <section id="about" class="glass about" hidden>
-    <h2>О нас</h2>
+    <h2>Подробнее</h2>
+    <div class="owner-plate glass">Владелец магазина: <b id="ownerTag">@xoecs</b></div>
     <p>Criptle Store — цифровые товары для трейдеров и разработчиков: скрипты, софт, доступы в приватные каналы и обучение.</p>
     <p>Оплата и выдача происходят через владельца магазина. Выберите товар в каталоге, оформите заказ и отправьте предзаполненное сообщение.</p>
     <button class="btn-main" data-act="chan">Открыть канал</button>
     <button class="btn-sec" data-act="contact">Написать владельцу</button>
-    <p class="note" style="text-align:center;margin-top:18px"><button class="pill glass" data-act="login" style="height:30px;font-size:12px">Вход администратора</button></p>
   </section>
 </div>
 
 <nav class="dock glass" aria-label="Навигация">
   <button class="on" data-act="tab" data-to="shop">Магазин</button>
-  <button data-act="tab" data-to="about">О нас</button>
+  <button data-act="tab" data-to="about">Подробнее</button>
 </nav>
 
 <div id="toast" class="toast"></div>
@@ -156,17 +175,31 @@ const SUPABASE_KEY = 'sb_publishable_jx2hvASGtJ4PQAvsl0gEUg_lPlzcZSH';
 const ADMIN_TG_ID  = 7813226211;
 const FALLBACK_PASS = 'change-me-now';
 const BUCKET = 'product-images';
-const RATE = { RUB: 28, USDT: 0.3 };               // 1 BYN ≈ 28 RUB ≈ 0.3 USDT (витринный курс)
-const CATS = [['all','Все'],['soft','Софт и боты'],['private','Приватные каналы'],['courses','Курсы']];
-const PAY = [['pay_belarusbank','Беларусбанк Visa'],['pay_erip','ЕРИП'],['pay_ru_card','Карта РФ / СБП'],['pay_crypto','USDT / TON']];
+const OWNER_DEFAULT  = 'xoecs';
+const CHANNEL_DEFAULT = 'https://t.me/criptle';
+const RATE = { RUB: 28, USDT: 0.3, STARS: 25 };
+const DEFAULT_CATS = [
+  {key:'soft', label:'Софт и боты'},
+  {key:'private', label:'Приватные каналы'},
+  {key:'courses', label:'Курсы'}
+];
+const PAY = [
+  ['pay_belarusbank','Беларусбанк Visa'],
+  ['pay_erip','ЕРИП'],
+  ['pay_ru_card','Карта РФ / СБП'],
+  ['pay_crypto','USDT / TON'],
+  ['pay_stars','Telegram Stars ⭐']
+];
 const CURS = {
   BYN:{bg:'linear-gradient(#d8262c 50%,#13a04a 50%)',s:'Б',name:'Белорусский рубль'},
   RUB:{bg:'#1f5fff',s:'₽',name:'Российский рубль'},
-  USDT:{bg:'#26a17b',s:'₮',name:'Tether'}
+  USDT:{bg:'#26a17b',s:'₮',name:'Tether'},
+  STARS:{bg:'linear-gradient(135deg,#ffd60a,#ff9f0a)',s:'⭐',name:'Telegram Stars'}
 };
 const DEFAULT_SETTINGS = {
-  id:1, banner_text:'', owner_username:'xoecs', channel_url:'',
-  pay_belarusbank:true, pay_erip:true, pay_ru_card:false, pay_crypto:true,
+  id:1, banner_text:'', owner_username:OWNER_DEFAULT, channel_url:CHANNEL_DEFAULT,
+  pay_belarusbank:true, pay_erip:true, pay_ru_card:false, pay_crypto:true, pay_stars:true,
+  categories: DEFAULT_CATS,
   order_template:'Здравствуйте! Хочу оформить заказ: {title}\nСумма: {price}\nОплата: {payment}'
 };
 
@@ -177,16 +210,23 @@ const plainFetch = (url, opts = {}) => {
   return fetch(url, opts);
 };
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { global: { fetch: plainFetch } });
-const S = { products:[], settings:{...DEFAULT_SETTINGS}, cat:'all', q:'', cur:'BYN', admin:false };
+const S = { products:[], settings:{...DEFAULT_SETTINGS, categories:DEFAULT_CATS.map(c => ({...c}))}, cat:'all', cur:'BYN', admin:false };
 
 /* ===== УТИЛИТЫ ===== */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num = n => Number(n).toLocaleString('ru-RU', {maximumFractionDigits:2});
 const plural = (n, f) => { const m = n % 100, d = n % 10; return f[(m > 10 && m < 20) ? 2 : d === 1 ? 0 : (d > 1 && d < 5) ? 1 : 2]; };
+const clean = v => (v === null || v === undefined) ? '' : String(v).trim();
 const curDot = c => `<span class="dot" style="background:${CURS[c].bg};color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center">${CURS[c].s}</span>`;
-function fmt(byn){
+const ownerName = () => clean(S.settings.owner_username).replace(/^@/, '') || OWNER_DEFAULT;
+const channelUrl = () => clean(S.settings.channel_url) || CHANNEL_DEFAULT;
+const starsOf = p => (p.price_stars !== null && p.price_stars !== undefined && p.price_stars !== '')
+  ? Number(p.price_stars)
+  : Math.ceil((Number(p.price) || 0) * RATE.STARS);
+function fmt(byn, stars){
   byn = Number(byn) || 0;
+  if (S.cur === 'STARS') return `${num(stars ?? Math.ceil(byn * RATE.STARS))} ⭐`;
   if (S.cur === 'BYN') return `${num(byn)} BYN`;
   if (S.cur === 'RUB') return `${num(Math.round(byn * RATE.RUB))} RUB`;
   return `≈ ${num(+(byn * RATE.USDT).toFixed(2))} USDT`;
@@ -212,7 +252,24 @@ function sheet(html){
   return o;
 }
 
+/* ===== РАЗДЕЛЫ ===== */
+function parseCats(v){
+  let arr = v;
+  if (typeof arr === 'string') { try { arr = JSON.parse(arr); } catch { arr = null; } }
+  const ok = Array.isArray(arr) ? arr.filter(c => c && clean(c.key) && clean(c.label)).map(c => ({key:clean(c.key), label:clean(c.label)})) : [];
+  return ok.length ? ok : DEFAULT_CATS.map(c => ({...c}));
+}
+function getCats(){ return [['all','Все'], ...S.settings.categories.map(c => [c.key, c.label])]; }
+
 /* ===== ДАННЫЕ ===== */
+function normalizeSettings(raw){
+  const out = {...DEFAULT_SETTINGS};
+  if (raw) for (const [k, v] of Object.entries(raw)) if (v !== null && v !== undefined) out[k] = v;
+  out.owner_username = clean(out.owner_username).replace(/^@/, '') || OWNER_DEFAULT;
+  out.channel_url = clean(out.channel_url) || CHANNEL_DEFAULT;
+  out.categories = parseCats(out.categories);
+  return out;
+}
 async function loadAll(){
   const [p, s] = await Promise.all([
     sb.from('products').select('*').order('is_featured', {ascending:false}).order('id', {ascending:true}),
@@ -220,7 +277,7 @@ async function loadAll(){
   ]);
   if (p.error) toast('Ошибка загрузки товаров: ' + p.error.message); else S.products = p.data || [];
   if (s.error) { console.error(s.error); toast('Настройки: ' + s.error.message); }
-  else if (s.data) S.settings = {...DEFAULT_SETTINGS, ...s.data};
+  S.settings = normalizeSettings(s.error ? null : s.data);
   if (p.error) console.error(p.error);
 }
 
@@ -228,8 +285,7 @@ async function loadAll(){
 function visibleProducts(){
   return S.products.filter(p =>
     (S.admin || p.is_active) &&
-    (S.cat === 'all' || p.category === S.cat) &&
-    (!S.q || (p.title + ' ' + (p.description || '')).toLowerCase().includes(S.q))
+    (S.cat === 'all' || p.category === S.cat)
   );
 }
 function cardHTML(p){
@@ -250,7 +306,7 @@ function cardHTML(p){
       <h3>${esc(p.title)}</h3>
       <p>${esc(p.description || '')}</p>
       <div class="foot">
-        <div class="price"><b>${fmt(p.price)}</b>${p.old_price ? `<s>${fmt(p.old_price)}</s>` : ''}</div>
+        <div class="price"><b>${fmt(p.price, starsOf(p))}</b>${p.old_price ? `<s>${fmt(p.old_price)}</s>` : ''}</div>
         <div class="acts">
           <button class="btn glass" data-act="open" data-id="${p.id}">Подробнее</button>
           <button class="btn white" data-act="open" data-id="${p.id}">Купить</button>
@@ -261,14 +317,17 @@ function cardHTML(p){
   </article>`;
 }
 function renderShop(){
+  const cats = getCats();
+  if (!cats.some(([k]) => k === S.cat)) S.cat = 'all';
   const list = visibleProducts();
-  $('#chips').innerHTML = CATS.map(([k, l]) =>
-    `<button class="chip glass ${S.cat === k ? 'on' : ''}" data-act="cat" data-cat="${k}">${l}</button>`).join('');
-  $('#banner').innerHTML = S.settings.banner_text ? `<div class="banner glass">${esc(S.settings.banner_text)}</div>` : '';
+  $('#chips').innerHTML = cats.map(([k, l]) =>
+    `<button class="chip glass ${S.cat === k ? 'on' : ''}" data-act="cat" data-cat="${esc(k)}">${esc(l)}</button>`).join('');
+  $('#banner').innerHTML = clean(S.settings.banner_text) ? `<div class="banner glass">${esc(S.settings.banner_text)}</div>` : '';
   $('#cathead').innerHTML = `
     <h2>Каталог <span>${list.length} ${plural(list.length, ['товар','товара','товаров'])}</span></h2>
     <button class="cur glass" data-act="cur">${curDot(S.cur)}${S.cur} ▾</button>`;
   $('#grid').innerHTML = list.length ? list.map(cardHTML).join('') : '<div class="empty">Товаров пока нет</div>';
+  $('#ownerTag').textContent = '@' + ownerName();
 }
 function applyAdminUI(){ $('#gear').hidden = !S.admin; }
 
@@ -284,13 +343,13 @@ function go(to){
 function openCurrency(){
   sheet(`
     <div class="sheet-h"><h3>Валюта цен</h3><button class="mini" data-close>✕</button></div>
-    ${['RUB','BYN','USDT'].map(c => `
+    ${['RUB','BYN','USDT','STARS'].map(c => `
       <button class="opt ${S.cur === c ? 'on' : ''}" data-act="setcur" data-v="${c}">
         ${curDot(c)}
         <span>${c}<small>${CURS[c].name}</small></span>
         <span class="tick">✓</span>
       </button>`).join('')}
-    <p class="note">Условный курс для витрины: 1 BYN ≈ ${RATE.RUB} RUB или ${RATE.USDT} USDT. Рыночный курс не подключён.</p>`);
+    <p class="note">Условный курс для витрины: 1 BYN ≈ ${RATE.RUB} RUB, ${RATE.USDT} USDT или ${RATE.STARS} ⭐. Рыночный курс не подключён.</p>`);
 }
 
 /* ===== ТОВАР: ПОКУПАТЕЛЬ ===== */
@@ -303,7 +362,7 @@ function openProduct(id){
     <div class="sheet-h"><h3>${esc(p.title)}</h3><button class="mini" data-close>✕</button></div>
     ${p.image_url ? `<img class="preview" src="${esc(p.image_url)}" alt="">` : ''}
     <p style="font-size:15px;line-height:1.55;white-space:pre-wrap;margin:0 0 16px">${esc(p.description || '')}</p>
-    <div class="price-view"><b>${fmt(p.price)}</b>${p.old_price ? `<s>${fmt(p.old_price)}</s>` : ''}</div>
+    <div class="price-view"><b>${fmt(p.price, starsOf(p))}</b>${p.old_price ? `<s>${fmt(p.old_price)}</s>` : ''}</div>
     <div class="field"><label>Способ оплаты</label></div>
     ${methods.length
       ? methods.map(([k, l], i) => `<button class="pay ${i === 0 ? 'on' : ''}" data-pay="${k}">${l}<i>✓</i></button>`).join('')
@@ -319,18 +378,17 @@ function openProduct(id){
 }
 async function order(p, key){
   const payName = PAY.find(x => x[0] === key)?.[1] || '';
+  const priceStr = key === 'pay_stars' ? `${num(starsOf(p))} ⭐` : fmt(p.price, p.price_stars);
   const msg = (S.settings.order_template || '')
     .replaceAll('{title}', p.title)
-    .replaceAll('{price}', fmt(p.price))
+    .replaceAll('{price}', priceStr)
     .replaceAll('{payment}', payName)
     .replaceAll('{currency}', S.cur);
-  const owner = (S.settings.owner_username || '').replace(/^@/, '');
-  if (!owner) return toast('Не задан владелец магазина');
   const clicks = (Number(p.clicks) || 0) + 1;
   const {error} = await sb.from('products').update({clicks}).eq('id', p.id);
-  if (!error) { p.clicks = clicks; } // в админке счётчик обновится при следующей загрузке
+  if (!error) { p.clicks = clicks; }
   navigator.clipboard?.writeText(msg).catch(() => {});
-  openLink(`https://t.me/${owner}?text=${encodeURIComponent(msg)}`);
+  openLink(`https://t.me/${ownerName()}?text=${encodeURIComponent(msg)}`);
 }
 
 /* ===== АДМИНКА ===== */
@@ -346,6 +404,7 @@ function openAdmin(tab = 'prod', id = null){
 }
 function admTab(t, id = null){
   const body = $('#admBody');
+  if (!body) return;
   if (t === 'prod') {
     const p = S.products.find(x => String(x.id) === String(id)) || null;
     body.innerHTML = prodFormHTML(p);
@@ -356,11 +415,11 @@ function admTab(t, id = null){
       if (f) openCropper(f);
     });
   } else {
-    body.innerHTML = setFormHTML(S.settings);
+    body.innerHTML = setFormHTML(S.settings) + catsBlockHTML();
   }
 }
 function prodFormHTML(p){
-  const v = p || {title:'',category:'soft',price:'',old_price:null,badge:'',description:'',video_url:'',image_url:'',is_active:true,is_featured:false};
+  const v = p || {title:'',category:S.settings.categories[0]?.key || 'soft',price:'',price_stars:null,old_price:null,badge:'',description:'',video_url:'',image_url:'',is_active:true,is_featured:false};
   return `
     <div class="field"><label>Товар</label>
       <select id="f_sel">
@@ -371,7 +430,7 @@ function prodFormHTML(p){
     <div class="field"><label>Название</label><input id="f_title" value="${esc(v.title)}"></div>
     <div class="row2">
       <div class="field"><label>Категория</label>
-        <select id="f_cat">${CATS.slice(1).map(([k, l]) => `<option value="${k}" ${v.category === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        <select id="f_cat">${getCats().slice(1).map(([k, l]) => `<option value="${esc(k)}" ${v.category === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>
       </div>
       <div class="field"><label>Бейдж</label><input id="f_badge" value="${esc(v.badge || '')}" placeholder="Рекомендуем"></div>
     </div>
@@ -379,6 +438,7 @@ function prodFormHTML(p){
       <div class="field"><label>Цена, BYN</label><input id="f_price" type="number" step="0.01" min="0" value="${v.price ?? ''}"></div>
       <div class="field"><label>Старая цена, BYN</label><input id="f_old" type="number" step="0.01" min="0" value="${v.old_price ?? ''}"></div>
     </div>
+    <div class="field"><label>Цена, ⭐ Telegram Stars (пусто = пересчёт из BYN)</label><input id="f_stars" type="number" step="1" min="0" value="${v.price_stars ?? ''}"></div>
     <div class="field"><label>Описание</label><textarea id="f_desc">${esc(v.description || '')}</textarea></div>
     <div class="field"><label>Видео-обзор (URL)</label><input id="f_video" value="${esc(v.video_url || '')}"></div>
     <div class="field"><label>Обложка 16:9</label>
@@ -393,15 +453,156 @@ function prodFormHTML(p){
 }
 function setFormHTML(s){
   return `
-    <div class="field"><label>Владелец (Telegram username без @)</label><input id="s_owner" value="${esc(s.owner_username)}"></div>
+    <div class="field"><label>Владелец (Telegram username без @)</label><input id="s_owner" value="${esc(clean(s.owner_username))}" placeholder="${OWNER_DEFAULT}"></div>
     <div class="field"><label>Промо-баннер</label><input id="s_banner" value="${esc(s.banner_text)}"></div>
-    <div class="field"><label>Ссылка на канал</label><input id="s_channel" value="${esc(s.channel_url)}"></div>
+    <div class="field"><label>Ссылка на канал</label><input id="s_channel" value="${esc(clean(s.channel_url))}" placeholder="${CHANNEL_DEFAULT}"></div>
     <div class="field"><label>Шаблон заказа ({title}, {price}, {payment})</label><textarea id="s_tpl">${esc(s.order_template)}</textarea></div>
     <div class="field"><label>Способы оплаты</label></div>
     ${PAY.map(([k, l]) => `
       <label class="check"><span>${l}</span><input type="checkbox" id="s_${k}" ${s[k] ? 'checked' : ''}><span class="sw"></span></label>`).join('')}
     <button class="btn-main" data-act="savesets">Сохранить настройки</button>`;
 }
+function catsBlockHTML(){
+  return `
+    <div class="field" style="margin-top:18px"><label>Управление разделами</label></div>
+    <div class="catlist">
+      <div class="catrow glass"><span class="catfixed">Все</span><small style="color:var(--muted)">всегда первый</small></div>
+      ${S.settings.categories.map(c => `
+        <div class="catrow glass">
+          <input class="cat-in" data-key="${esc(c.key)}" value="${esc(c.label)}">
+          <button class="mini" data-act="catrename" data-key="${esc(c.key)}">Сохранить</button>
+          <button class="mini danger" data-act="catdel" data-key="${esc(c.key)}">Удалить</button>
+        </div>`).join('')}
+    </div>
+    <div class="catadd">
+      <input id="newCat" placeholder="Название нового раздела">
+      <button class="mini" data-act="catadd">Добавить</button>
+    </div>`;
+}
+async function persistCats(list){
+  const {error} = await sb.from('store_settings').upsert({id:1, categories:list});
+  if (error) { toast('Ошибка: ' + error.message); return false; }
+  S.settings.categories = list;
+  return true;
+}
+async function catAdd(){
+  const label = clean($('#newCat')?.value);
+  if (!label) return toast('Введите название раздела');
+  if (S.settings.categories.some(c => c.label.toLowerCase() === label.toLowerCase())) return toast('Такой раздел уже есть');
+  const list = [...S.settings.categories, {key:'c_' + Date.now().toString(36), label}];
+  if (await persistCats(list)) { toast('Раздел добавлен'); renderShop(); admTab('set'); }
+}
+async function catRename(key){
+  const input = [...document.querySelectorAll('.cat-in')].find(i => i.dataset.key === key);
+  const label = clean(input?.value);
+  if (!label) return toast('Название не может быть пустым');
+  const list = S.settings.categories.map(c => c.key === key ? {...c, label} : c);
+  if (await persistCats(list)) { toast('Раздел переименован'); renderShop(); admTab('set'); }
+}
+async function catDel(key){
+  if (!(await ask('Удалить раздел? Товары в нём останутся без видимой категории.'))) return;
+  const list = S.settings.categories.filter(c => c.key !== key);
+  if (S.cat === key) S.cat = 'all';
+  if (await persistCats(list)) { toast('Раздел удалён'); renderShop(); admTab('set'); }
+}
+
+async function saveProduct(){
+  const g = id => document.getElementById(id);
+  const title = g('f_title').value.trim();
+  if (!title) return toast('Укажите название');
+  const payload = {
+    title,
+    category: g('f_cat').value,
+    price: Number(g('f_price').value) || 0,
+    price_stars: g('f_stars').value !== '' ? Number(g('f_stars').value) : null,
+    old_price: g('f_old').value ? Number(g('f_old').value) : null,
+    badge: g('f_badge').value.trim() || null,
+    description: g('f_desc').value.trim(),
+    video_url: g('f_video').value.trim() || null,
+    image_url: g('f_img').value || null,
+    is_active: g('f_active').checked,
+    is_featured: g('f_feat').checked
+  };
+  const id = g('f_sel').value;
+  const req = id
+    ? sb.from('products').update(payload).eq('id', id)
+    : sb.from('products').insert(payload);
+  const {error} = await req;
+  if (error) return toast('Ошибка: ' + error.message);
+  toast('Товар сохранён');
+  await loadAll(); renderShop(); admTab('prod', null);
+}
+async function saveSettings(){
+  const g = id => document.getElementById(id);
+  const payload = {
+    id: 1,
+    owner_username: g('s_owner').value.trim().replace(/^@/, ''),
+    banner_text: g('s_banner').value.trim(),
+    channel_url: g('s_channel').value.trim(),
+    order_template: g('s_tpl').value,
+    ...Object.fromEntries(PAY.map(([k]) => [k, g('s_' + k).checked]))
+  };
+  const {error} = await sb.from('store_settings').upsert(payload);
+  if (error) return toast('Ошибка: ' + error.message);
+  S.settings = normalizeSettings({...S.settings, ...payload});
+  toast('Настройки сохранены');
+  renderShop();
+}
+async function delProduct(id){
+  if (!(await ask('Удалить товар?'))) return;
+  const {error} = await sb.from('products').delete().eq('id', id);
+  if (error) return toast('Ошибка: ' + error.message);
+  toast('Товар удалён');
+  await loadAll(); renderShop();
+}
+
+/* ===== СЕКРЕТНЫЙ ВХОД (резервный, с ПК) ===== */
+function openLogin(){
+  sheet(`
+    <div class="sheet-h"><h3>Вход администратора</h3><button class="mini" data-close>✕</button></div>
+    <div class="field"><label>Пароль</label><input id="pw" type="password" autocomplete="off"></div>
+    <button class="btn-main" data-act="dologin">Войти</button>`);
+  setTimeout(() => $('#pw')?.focus(), 50);
+}
+function doLogin(){
+  const pw = $('#pw').value;
+  if (pw !== FALLBACK_PASS) return toast('Неверный пароль');
+  S.admin = true;
+  $('#pw').closest('.overlay').remove();
+  applyAdminUI(); renderShop();
+  toast('Режим администратора');
+}
+
+/* ===== ОБРАБОТКА КЛИКОВ ===== */
+const A = {
+  tab:    el => go(el.dataset.to),
+  cat:    el => { S.cat = el.dataset.cat; renderShop(); },
+  cur:    openCurrency,
+  setcur: el => { S.cur = el.dataset.v; renderShop(); el.closest('.overlay').remove(); },
+  open:   el => openProduct(el.dataset.id),
+  edit:   el => openAdmin('prod', el.dataset.id),
+  del:    el => delProduct(el.dataset.id),
+  settings: () => openAdmin('set'),
+  admtab: el => {
+    admTab(el.dataset.t);
+    el.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('sel', b === el));
+  },
+  pickfile: () => $('#f_file').click(),
+  saveprod: saveProduct,
+  savesets: saveSettings,
+  dologin: doLogin,
+  catadd:    () => catAdd(),
+  catrename: el => catRename(el.dataset.key),
+  catdel:    el => catDel(el.dataset.key),
+  chan:    () => openLink(channelUrl()),
+  contact: () => openLink(`https://t.me/${ownerName()}`)
+};
+document.addEventListener('click', e => {
+  const closeBtn = e.target.closest('[data-close]');
+  if (closeBtn) { closeBtn.closest('.overlay')?.remove(); return; }
+  const el = e.target.closest('[data-act]');
+  if (el && A[el.dataset.act]) A[el.dataset.act](el);
+});
 
 /* ===== КРОППЕР + ЗАГРУЗКА В STORAGE ===== */
 function openCropper(file){
@@ -439,104 +640,19 @@ function openCropper(file){
   });
 }
 
-/* ===== СОХРАНЕНИЕ ===== */
-async function saveProduct(){
-  const g = id => document.getElementById(id);
-  const title = g('f_title').value.trim();
-  if (!title) return toast('Укажите название');
-  const payload = {
-    title,
-    category: g('f_cat').value,
-    price: Number(g('f_price').value) || 0,
-    old_price: g('f_old').value ? Number(g('f_old').value) : null,
-    badge: g('f_badge').value.trim() || null,
-    description: g('f_desc').value.trim(),
-    video_url: g('f_video').value.trim() || null,
-    image_url: g('f_img').value || null,
-    is_active: g('f_active').checked,
-    is_featured: g('f_feat').checked
-  };
-  const id = g('f_sel').value;
-  const req = id
-    ? sb.from('products').update(payload).eq('id', id)
-    : sb.from('products').insert(payload);
-  const {error} = await req;
-  if (error) return toast('Ошибка: ' + error.message);
-  toast('Товар сохранён');
-  await loadAll(); renderShop(); admTab('prod', null);
-}
-async function saveSettings(){
-  const g = id => document.getElementById(id);
-  const payload = {
-    id: 1,
-    owner_username: g('s_owner').value.trim().replace(/^@/, ''),
-    banner_text: g('s_banner').value.trim(),
-    channel_url: g('s_channel').value.trim(),
-    order_template: g('s_tpl').value,
-    ...Object.fromEntries(PAY.map(([k]) => [k, g('s_' + k).checked]))
-  };
-  const {error} = await sb.from('store_settings').upsert(payload);
-  if (error) return toast('Ошибка: ' + error.message);
-  S.settings = {...S.settings, ...payload};
-  toast('Настройки сохранены');
-  renderShop();
-}
-async function delProduct(id){
-  if (!(await ask('Удалить товар?'))) return;
-  const {error} = await sb.from('products').delete().eq('id', id);
-  if (error) return toast('Ошибка: ' + error.message);
-  toast('Товар удалён');
-  await loadAll(); renderShop();
-}
-
-/* ===== ВХОД ПО РЕЗЕРВНОМУ ПАРОЛЮ ===== */
-function openLogin(){
-  sheet(`
-    <div class="sheet-h"><h3>Вход администратора</h3><button class="mini" data-close>✕</button></div>
-    <div class="field"><label>Пароль</label><input id="pw" type="password" autocomplete="off"></div>
-    <button class="btn-main" data-act="dologin">Войти</button>`);
-  setTimeout(() => $('#pw')?.focus(), 50);
-}
-function doLogin(){
-  const pw = $('#pw').value;
-  if (pw !== FALLBACK_PASS) return toast('Неверный пароль');
-  S.admin = true;
-  $('#pw').closest('.overlay').remove();
-  applyAdminUI(); renderShop();
-  toast('Режим администратора');
-}
-
-/* ===== ОБРАБОТКА КЛИКОВ ===== */
-const A = {
-  tab:    el => go(el.dataset.to),
-  cat:    el => { S.cat = el.dataset.cat; renderShop(); },
-  cur:    openCurrency,
-  setcur: el => { S.cur = el.dataset.v; renderShop(); el.closest('.overlay').remove(); },
-  open:   el => openProduct(el.dataset.id),
-  edit:   el => openAdmin('prod', el.dataset.id),
-  del:    el => delProduct(el.dataset.id),
-  settings: () => openAdmin('set'),
-  admtab: el => {
-    admTab(el.dataset.t);
-    el.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('sel', b === el));
-  },
-  pickfile: () => $('#f_file').click(),
-  saveprod: saveProduct,
-  savesets: saveSettings,
-  login:   openLogin,
-  dologin: doLogin,
-  chan:    () => openLink(S.settings.channel_url),
-  contact: () => { const u = (S.settings.owner_username || '').replace(/^@/, ''); u ? openLink(`https://t.me/${u}`) : toast('Владелец не задан'); }
-};
-document.addEventListener('click', e => {
-  const closeBtn = e.target.closest('[data-close]');
-  if (closeBtn) { closeBtn.closest('.overlay')?.remove(); return; }
-  const el = e.target.closest('[data-act]');
-  if (el && A[el.dataset.act]) A[el.dataset.act](el);
-});
-$('#q').addEventListener('input', e => { S.q = e.target.value.toLowerCase().trim(); renderShop(); });
-
 /* ===== СТАРТ ===== */
+let logoTaps = 0, logoTimer = null;
+$('#logo').addEventListener('click', () => {
+  logoTaps++;
+  clearTimeout(logoTimer);
+  logoTimer = setTimeout(() => { logoTaps = 0; }, 1500);
+  if (logoTaps >= 5) {
+    logoTaps = 0;
+    if (S.admin) toast('Вы уже в режиме администратора');
+    else openLogin();
+  }
+});
+
 (async function init(){
   tg?.ready();
   tg?.expand();
