@@ -4,116 +4,160 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>criptle store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
 <style>
-:root{--bg:#050507;--glass:rgba(255,255,255,.05);--stroke:rgba(255,255,255,.12);--text:#f4f4f7;--muted:rgba(244,244,247,.56);--white:#f4f4f7}
+:root{--bg:#050507;--bg-grad:none;--card:#1c1c24;--glass:rgba(28,28,36,.6);--stroke:rgba(255,255,255,.12);--text:#f4f4f7;--muted:#8d8d94;--border:#ffffff;--accent:#f4f4f7;--accent-text:#050507;--accent-glow:rgba(244,244,247,.6);--glow:0;--glow-sh:0 0 0 transparent;--soft:rgba(244,244,247,.05);--soft2:rgba(244,244,247,.12);--sheet:rgba(28,28,36,.94);--dock:rgba(28,28,36,.6);--toast:rgba(28,28,36,.96);--blur:24px;--radius:24px;--r-card:24px;--r-sheet:28px;--r-in:14px;--r-pill:999px;--cols:1;--font-scale:1;--head-w:700;--font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--font-head:var(--font-body);--spring:cubic-bezier(.22,1,.36,1)}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
-body{min-height:100vh}
+html{background-color:var(--bg);background-image:var(--bg-grad);background-attachment:fixed;min-height:100%}
+body{margin:0;background:transparent;color:var(--text);font-family:var(--font-body);-webkit-font-smoothing:antialiased;min-height:100vh}
 button,input,textarea,select{font:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none;padding:0}
+button{cursor:pointer;border:0;background:none;padding:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-.glass{background:var(--glass);border:1px solid var(--stroke);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
-.wrap{max-width:560px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 130px}
+#fx-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;transform:translateZ(0);will-change:transform}
+.brand b,.cathead h2,.body h3,.price b,.about h2,.sheet-h h3,.price-view b{font-family:var(--font-head);font-weight:var(--head-w)}
+.glass{background:var(--glass);border:1px solid var(--stroke);backdrop-filter:blur(var(--blur)) saturate(160%);-webkit-backdrop-filter:blur(var(--blur)) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.wrap{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 130px}
 .header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-bottom:18px}
-.brand b{display:block;font-size:17px;letter-spacing:-.02em;line-height:1}
-.brand small{display:block;font-size:12px;color:var(--muted);margin-top:4px}
-.logo{justify-self:center;color:var(--text);display:flex;align-items:center;justify-content:center;height:44px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
-.logo svg{width:84px;height:auto;display:block;transition:opacity .2s}
-.logo:active svg{opacity:.6}
+.brand b{display:block;font-size:calc(17px*var(--font-scale));letter-spacing:-.02em;line-height:1}
+.brand small{display:block;font-size:calc(12px*var(--font-scale));color:var(--muted);margin-top:4px}
+.logo{justify-self:center;color:var(--text);display:flex;align-items:center;justify-content:center;height:44px;user-select:none;-webkit-tap-highlight-color:transparent}
+.logo svg{width:84px;height:auto;display:block}
 .hbtns{justify-self:end;display:flex;gap:8px}
-.pill{height:38px;padding:0 16px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:500;white-space:nowrap}
+.pill{height:38px;padding:0 16px;border-radius:var(--r-pill);display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:calc(14px*var(--font-scale));font-weight:500;white-space:nowrap}
 .icon-btn{width:38px;padding:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
-.chip{height:40px;padding:0 18px;border-radius:999px;font-size:14px;white-space:nowrap}
-.chip.on{background:var(--white);color:#050507;border-color:transparent}
-.banner{padding:12px 16px;border-radius:18px;font-size:14px;margin-bottom:18px;color:rgba(244,244,247,.85)}
+.chip{height:40px;padding:0 18px;border-radius:var(--r-pill);font-size:calc(14px*var(--font-scale));white-space:nowrap}
+.chip.on{background:var(--accent);color:var(--accent-text);border-color:transparent;box-shadow:var(--glow-sh)}
+.banner{padding:12px 16px;border-radius:calc(var(--r-in) + 4px);font-size:calc(14px*var(--font-scale));margin-bottom:18px;color:var(--text)}
 .cathead{display:flex;align-items:center;justify-content:space-between;margin:0 2px 14px}
-.cathead h2{margin:0;font-size:28px;letter-spacing:-.03em;display:flex;align-items:baseline;gap:10px}
-.cathead h2 span{font-size:12px;font-weight:500;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
-.cur{height:40px;padding:0 14px;border-radius:999px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.cathead h2{margin:0;font-size:calc(28px*var(--font-scale));letter-spacing:-.03em;display:flex;align-items:baseline;gap:10px}
+.cathead h2 span{font-size:calc(12px*var(--font-scale));font-weight:500;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;font-family:var(--font-body)}
+.cur{height:40px;padding:0 14px;border-radius:var(--r-pill);display:flex;align-items:center;gap:8px;font-weight:600;font-size:calc(14px*var(--font-scale))}
 .dot{width:20px;height:20px;border-radius:50%;display:inline-block;flex:none}
-.grid{display:flex;flex-direction:column;gap:16px}
-.card{border-radius:24px;overflow:hidden}
-.cover{position:relative;aspect-ratio:16/9;background:#0b0b10;border-bottom:1px solid var(--stroke)}
+.grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:16px}
+.grid .empty{grid-column:1/-1}
+.card{border-radius:var(--r-card);overflow:hidden}
+.cover{position:relative;aspect-ratio:16/9;background:var(--soft);border-bottom:1px solid var(--stroke);cursor:pointer}
 .cover img{width:100%;height:100%;object-fit:cover;display:block}
-.cover .ph{width:100%;height:100%;display:grid;place-items:center;color:var(--muted);font-size:13px}
-.badge{position:absolute;top:14px;left:14px;height:30px;padding:0 13px;border-radius:999px;display:flex;align-items:center;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.cover .ph{width:100%;height:100%;display:grid;place-items:center;color:var(--muted);font-size:calc(13px*var(--font-scale))}
+.badge{position:absolute;top:14px;left:14px;height:30px;padding:0 13px;border-radius:var(--r-pill);display:flex;align-items:center;font-size:calc(12px*var(--font-scale));font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 .body{padding:18px}
-.body h3{margin:0 0 6px;font-size:18px;letter-spacing:-.02em;line-height:1.25}
-.body p{margin:0;font-size:14px;color:var(--muted);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.body h3{margin:0 0 6px;font-size:calc(18px*var(--font-scale));letter-spacing:-.02em;line-height:1.25}
+.body p{margin:0;font-size:calc(14px*var(--font-scale));color:var(--muted);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}
-.price b{display:block;font-size:20px;letter-spacing:-.02em}
-.price s{font-size:13px;color:var(--muted)}
+.price b{display:block;font-size:calc(20px*var(--font-scale));letter-spacing:-.02em}
+.price s{font-size:calc(13px*var(--font-scale));color:var(--muted)}
 .acts{display:flex;gap:8px}
-.btn{height:42px;padding:0 18px;border-radius:999px;font-size:14px;font-weight:600;white-space:nowrap;transition:transform .15s}
-.btn:active{transform:scale(.97)}
-.btn.white{background:var(--white);color:#050507}
-.admin-row{display:flex;align-items:center;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--stroke);font-size:13px;color:var(--muted)}
+.btn{height:42px;padding:0 18px;border-radius:var(--r-pill);font-size:calc(14px*var(--font-scale));font-weight:600;white-space:nowrap}
+.btn.white{background:var(--accent);color:var(--accent-text);box-shadow:var(--glow-sh)}
+.admin-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--stroke);font-size:calc(13px*var(--font-scale));color:var(--muted)}
 .admin-row span{flex:1}
-.mini{height:32px;padding:0 12px;border-radius:999px;font-size:12px;border:1px solid var(--stroke);background:var(--glass)}
+.mini{height:32px;padding:0 12px;border-radius:var(--r-pill);font-size:calc(12px*var(--font-scale));border:1px solid var(--stroke);background:var(--glass)}
 .mini.danger{color:#ff8a8a}
-.empty{text-align:center;color:var(--muted);padding:40px 0;font-size:14px}
-.about{padding:22px}
-.about h2{margin:0 0 10px;font-size:28px;letter-spacing:-.03em}
-.about p{color:var(--muted);line-height:1.6;font-size:15px;margin:0 0 14px}
+.empty{text-align:center;color:var(--muted);padding:40px 0;font-size:calc(14px*var(--font-scale))}
+.about{padding:22px;border-radius:var(--r-card)}
+.about h2{margin:0 0 10px;font-size:calc(28px*var(--font-scale));letter-spacing:-.03em}
+.about p{color:var(--muted);line-height:1.6;font-size:calc(15px*var(--font-scale));margin:0 0 14px}
 .about .btn-main{margin-top:6px}
-.owner-plate{display:inline-flex;gap:6px;align-items:center;padding:8px 14px;border-radius:999px;font-size:13px;color:var(--muted);margin:0 0 16px}
+.owner-plate{display:inline-flex;gap:6px;align-items:center;padding:8px 14px;border-radius:var(--r-pill);font-size:calc(13px*var(--font-scale));color:var(--muted);margin:0 0 16px}
 .owner-plate b{color:var(--text);font-weight:600}
-.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;gap:4px;padding:6px;border-radius:999px;width:min(340px,calc(100% - 32px));background:rgba(20,20,26,.55);border:1px solid var(--stroke);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);box-shadow:0 12px 40px rgba(0,0,0,.5)}
-.dock button{flex:1;height:48px;border-radius:999px;font-size:15px;font-weight:600;color:var(--muted);display:flex;align-items:center;justify-content:center}
-.dock button.on{background:rgba(255,255,255,.12);color:var(--text);box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
+.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;gap:4px;padding:6px;border-radius:var(--r-pill);width:min(340px,calc(100% - 32px));background:var(--dock);border:1px solid var(--stroke);backdrop-filter:blur(var(--blur)) saturate(180%);-webkit-backdrop-filter:blur(var(--blur)) saturate(180%);box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.dock button{flex:1;height:48px;border-radius:var(--r-pill);font-size:calc(15px*var(--font-scale));font-weight:600;color:var(--muted);display:flex;align-items:center;justify-content:center}
+.dock button.on{background:var(--soft2);color:var(--text);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:50;display:flex;align-items:flex-end;justify-content:center;padding:16px}
 @media(min-width:700px){.overlay{align-items:center}}
-.sheet{width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:28px;padding:22px;background:rgba(18,18,24,.85);border:1px solid var(--stroke);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px)}
+.overlay.peek{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none;align-items:flex-end}
+.overlay.peek .sheet{pointer-events:auto;max-height:50vh;box-shadow:0 -10px 40px rgba(0,0,0,.35)}
+.sheet{width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:var(--r-sheet);padding:22px;background:var(--sheet);border:1px solid var(--stroke);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px)}
 .sheet-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:10px}
-.sheet-h h3{margin:0;font-size:22px;letter-spacing:-.02em}
-.opt{display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;margin-bottom:10px;border:1px solid var(--stroke);background:var(--glass);width:100%;text-align:left;font-size:15px}
-.opt.on{background:rgba(255,255,255,.12)}
-.opt small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.sheet-h h3{margin:0;font-size:calc(22px*var(--font-scale));letter-spacing:-.02em}
+.opt{display:flex;align-items:center;gap:12px;padding:14px;border-radius:calc(var(--r-in) + 4px);margin-bottom:10px;border:1px solid var(--stroke);background:var(--glass);width:100%;text-align:left;font-size:calc(15px*var(--font-scale))}
+.opt.on{background:var(--soft2)}
+.opt small{display:block;color:var(--muted);font-size:calc(12px*var(--font-scale));margin-top:2px}
 .opt .tick{margin-left:auto;opacity:0}
 .opt.on .tick{opacity:1}
-.note{font-size:13px;color:var(--muted);line-height:1.5;margin:12px 0 0}
+.note{font-size:calc(13px*var(--font-scale));color:var(--muted);line-height:1.5;margin:12px 0 0}
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
-.field label{font-size:12px;color:var(--muted);letter-spacing:.02em}
-.field input,.field textarea,.field select{background:rgba(255,255,255,.05);border:1px solid var(--stroke);border-radius:14px;padding:12px 14px;font-size:15px;outline:none;width:100%}
+.field label{font-size:calc(12px*var(--font-scale));color:var(--muted);letter-spacing:.02em}
+.field input,.field textarea,.field select{background:var(--soft);border:1px solid var(--stroke);border-radius:var(--r-in);padding:12px 14px;font-size:calc(15px*var(--font-scale));outline:none;width:100%}
+.field select option{color:#111;background:#fff}
 .field textarea{min-height:90px;resize:vertical}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.check{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--stroke);margin-bottom:8px;font-size:15px;cursor:pointer}
+.check{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:var(--r-in);background:var(--soft);border:1px solid var(--stroke);margin-bottom:8px;font-size:calc(15px*var(--font-scale));cursor:pointer}
 .check input{display:none}
-.sw{width:44px;height:26px;border-radius:999px;background:rgba(255,255,255,.15);position:relative;transition:.2s;flex:none}
+.sw{width:44px;height:26px;border-radius:999px;background:var(--soft2);position:relative;transition:.2s;flex:none}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
 .check input:checked + .sw{background:#34c759}
 .check input:checked + .sw::after{transform:translateX(18px)}
-.btn-main{width:100%;height:52px;border-radius:999px;background:var(--white);color:#050507;font-weight:700;font-size:16px;margin-top:8px}
+.btn-main{width:100%;height:52px;border-radius:var(--r-pill);background:var(--accent);color:var(--accent-text);font-weight:700;font-size:calc(16px*var(--font-scale));margin-top:8px;box-shadow:var(--glow-sh)}
 .btn-main:disabled{opacity:.45}
-.btn-sec{height:46px;border-radius:999px;border:1px solid var(--stroke);background:var(--glass);padding:0 18px;font-weight:600;width:100%;margin-top:10px}
-.pay{display:flex;align-items:center;gap:10px;padding:13px 14px;border-radius:16px;border:1px solid var(--stroke);background:var(--glass);margin-bottom:8px;width:100%;text-align:left;font-size:15px}
-.pay.on{background:rgba(255,255,255,.14)}
+.btn-sec{height:46px;border-radius:var(--r-pill);border:1px solid var(--stroke);background:var(--glass);padding:0 18px;font-weight:600;width:100%;margin-top:10px}
+.pay{display:flex;align-items:center;gap:10px;padding:13px 14px;border-radius:calc(var(--r-in) + 2px);border:1px solid var(--stroke);background:var(--glass);margin-bottom:8px;width:100%;text-align:left;font-size:calc(15px*var(--font-scale))}
+.pay.on{background:var(--soft2)}
 .pay i{margin-left:auto;font-style:normal;opacity:0}
 .pay.on i{opacity:1}
-.preview{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px;background:#0b0b10;margin-bottom:12px;display:block}
+.preview{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:calc(var(--r-in) + 2px);background:var(--soft);margin-bottom:12px;display:block}
 .cropbox{max-height:60vh;background:#000;border-radius:16px;overflow:hidden}
 .cropbox img{display:block;max-width:100%}
 .tabs2{display:flex;gap:8px;margin-bottom:16px}
-.tabs2 button{flex:1;height:42px}
-.sel{background:var(--white)!important;color:#050507!important;border-color:transparent!important}
+.tabs2 button{flex:1;height:46px;padding:0 8px;font-size:calc(13px*var(--font-scale));white-space:normal;line-height:1.15;text-align:center}
+.sel{background:var(--accent)!important;color:var(--accent-text)!important;border-color:transparent!important}
 .catlist{margin-bottom:8px}
-.catrow{display:flex;gap:6px;align-items:center;padding:8px;border-radius:18px;margin-bottom:8px}
-.catrow input,.catadd input{flex:1;min-width:0;background:rgba(255,255,255,.05);border:1px solid var(--stroke);border-radius:12px;padding:8px 10px;font-size:14px;outline:none}
-.catfixed{flex:1;font-size:14px;color:var(--muted);padding-left:6px}
+.catrow{display:flex;gap:6px;align-items:center;padding:8px;border-radius:calc(var(--r-in) + 4px);margin-bottom:8px}
+.catrow input,.catadd input{flex:1;min-width:0;background:var(--soft);border:1px solid var(--stroke);border-radius:12px;padding:8px 10px;font-size:calc(14px*var(--font-scale));outline:none}
+.catfixed{flex:1;font-size:calc(14px*var(--font-scale));color:var(--muted);padding-left:6px}
 .catadd{display:flex;gap:6px;margin-top:6px}
-.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);padding:12px 18px;border-radius:999px;z-index:99;font-size:14px;background:rgba(30,30,36,.92);border:1px solid var(--stroke);opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%;text-align:center}
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);padding:12px 18px;border-radius:999px;z-index:99;font-size:calc(14px*var(--font-scale));background:var(--toast);border:1px solid var(--stroke);opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%;text-align:center}
 .toast.show{opacity:1}
 .price-view{margin-bottom:16px}
-.price-view b{display:block;font-size:24px;letter-spacing:-.02em}
-.price-view s{font-size:14px;color:var(--muted)}
+.price-view b{display:block;font-size:calc(24px*var(--font-scale));letter-spacing:-.02em}
+.price-view s{font-size:calc(14px*var(--font-scale));color:var(--muted)}
+
+/* --- Кастомизация --- */
+.sec{margin:20px 0 10px;font-weight:700;font-size:calc(14px*var(--font-scale));letter-spacing:.04em;text-transform:uppercase;color:var(--text)}
+.sec:first-child{margin-top:0}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pre{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r-in);border:1px solid var(--stroke);background:var(--soft);font-size:calc(13px*var(--font-scale));font-weight:600;text-align:left;line-height:1.2}
+.pre i{width:26px;height:26px;border-radius:50%;flex:none;border:2px solid var(--stroke)}
+.colrow{display:flex;gap:8px;align-items:center}
+.colrow input[type=color]{width:52px;height:44px;padding:3px;flex:none;cursor:pointer}
+.colrow input[type=text]{font-family:ui-monospace,Menlo,Consolas,monospace;text-transform:lowercase}
+.field input[type=range]{padding:0;height:28px;border:0;background:none;accent-color:var(--accent)}
+.field output{color:var(--text);font-weight:600}
+.fprev{padding:14px;border-radius:var(--r-in);border:1px solid var(--stroke);background:var(--soft);margin-bottom:14px}
+.fprev b{display:block;font-family:var(--font-head);font-weight:var(--head-w);font-size:calc(20px*var(--font-scale));margin-bottom:4px}
+.fprev span{font-size:calc(14px*var(--font-scale));color:var(--muted)}
+
+/* --- Тактильные микро-анимации --- */
+.btn,.btn-main,.btn-sec,.chip,.pill,.cur,.mini,.opt,.pay,.pre,.dock button,.tabs2 button,.card,.check,.logo{transition:transform .18s cubic-bezier(.22,1,.36,1),box-shadow .2s ease,opacity .15s ease,background-color .2s ease,color .2s ease}
+.btn:active,.btn-main:active,.btn-sec:active,.chip:active,.pill:active,.cur:active,.mini:active,.opt:active,.pay:active,.pre:active,.dock button:active,.tabs2 button:active,.check:active,.logo:active{transform:scale(.96)}
+.card:active:not(:has(.acts :active,.admin-row :active)){transform:scale(.985)}
+.btn.white,.btn-main{position:relative;overflow:hidden}
+.btn.white::after,.btn-main::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.3) 50%,transparent 65%);transform:translateX(-130%);pointer-events:none}
+@media(hover:hover){.btn.white:hover::after,.btn-main:hover::after{transform:translateX(130%);transition:transform .7s ease}}
+.btn.white:active::after,.btn-main:active::after{transform:translateX(130%);transition:transform .6s ease}
+
+/* --- 2 колонки --- */
+html[data-cols="2"] .grid{gap:12px}
+html[data-cols="2"] .body{padding:12px}
+html[data-cols="2"] .body h3{font-size:calc(15px*var(--font-scale))}
+html[data-cols="2"] .body p{font-size:calc(12px*var(--font-scale))}
+html[data-cols="2"] .foot{flex-direction:column;align-items:stretch;gap:10px;margin-top:12px}
+html[data-cols="2"] .price b{font-size:calc(16px*var(--font-scale))}
+html[data-cols="2"] .acts{width:100%}
+html[data-cols="2"] .acts .btn{flex:1;padding:0 6px;height:38px;font-size:calc(13px*var(--font-scale))}
+html[data-cols="2"] .badge{top:8px;left:8px;height:24px;padding:0 9px;font-size:calc(10px*var(--font-scale))}
+
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
+<canvas id="fx-canvas" aria-hidden="true"></canvas>
 <div class="wrap">
   <header class="header">
     <div class="brand"><b>criptle</b><small>store</small></div>
@@ -169,11 +213,13 @@ button{cursor:pointer;border:0;background:none;padding:0}
 <div id="toast" class="toast"></div>
 
 <script>
+/* ===== ДОСТУП АДМИНИСТРАТОРА: ТОЛЬКО ПО TELEGRAM ID ===== */
+const ADMIN_TG_ID = 7813226211; // ← ВАШ Telegram User ID (узнать: @userinfobot). Плейсхолдер: 000000000
+const IS_ADMIN = window.Telegram?.WebApp?.initDataUnsafe?.user?.id === ADMIN_TG_ID;
+
 /* ===== КОНСТАНТЫ ===== */
 const SUPABASE_URL = 'https://vneqajwpvftzdajbsinq.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_jx2hvASGtJ4PQAvsl0gEUg_lPlzcZSH';
-const ADMIN_TG_ID  = 7813226211;
-const FALLBACK_PASS = 'change-me-now';
 const BUCKET = 'product-images';
 const OWNER_DEFAULT  = 'xoecs';
 const CHANNEL_DEFAULT = 'https://t.me/criptle';
@@ -196,10 +242,93 @@ const CURS = {
   USDT:{bg:'#26a17b',s:'₮',name:'Tether'},
   STARS:{bg:'linear-gradient(135deg,#ffd60a,#ff9f0a)',s:'⭐',name:'Telegram Stars'}
 };
+/* ===== ТЕМА: ДАННЫЕ ===== */
+const FONTS = {
+  inter:     {n:'Inter',          css:'"Inter",system-ui,-apple-system,"Segoe UI",sans-serif', min:100, max:900},
+  manrope:   {n:'Manrope',        css:'"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif', min:200, max:800},
+  rubik:     {n:'Rubik',          css:'"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif', min:300, max:900},
+  montserrat:{n:'Montserrat',     css:'"Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif', min:100, max:900},
+  jetbrains: {n:'JetBrains Mono', css:'"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace', min:100, max:800},
+  unbounded: {n:'Unbounded',      css:'"Unbounded","Montserrat",system-ui,sans-serif', min:200, max:900},
+  oswald:    {n:'Oswald',         css:'"Oswald","Arial Narrow",sans-serif', min:200, max:700}
+};
+const BODY_FONTS = [
+  ['inter','Inter — Clean Modern'], ['manrope','Manrope — Soft Geometric'], ['rubik','Rubik — Rounded Tech'],
+  ['montserrat','Montserrat — Wide Classic'], ['jetbrains','JetBrains Mono — Cyber/Terminal']
+];
+const HEAD_FONTS = [
+  ['same','Как основной шрифт'], ['unbounded','Unbounded — Bold Futuristic'], ['oswald','Oswald — Condensed Impact'],
+  ['montserrat','Montserrat — Heavy'], ['jetbrains','JetBrains Mono — Code/Crypto']
+];
+const FX_LIST = [
+  ['none','Без эффектов'], ['snow','Снегопад (Зимняя сборка)'], ['particles','Парящие частицы / Боке'],
+  ['matrix','Цифровой дождь / Сетка'], ['aurora','Ambient Glow / Сияние']
+];
+const BASE_THEME = {
+  preset:'obsidian', fontBody:'inter', fontHead:'same', fontScale:100, headWeight:700,
+  bg:'#050507', gradOn:false, bg2:'#14141c', bgAngle:160,
+  card:'#1c1c24', glassA:60, blur:24,
+  accent:'#f4f4f7', accentText:'#050507', text:'#f4f4f7', muted:'#8d8d94', border:'#ffffff', borderA:12,
+  radius:24, glow:0, cols:1,
+  fx:'none', fxIntensity:50, fxSpeed:50, fxColor:'#ffffff', fxAuto:false
+};
+const PRESETS = {
+  obsidian:{name:'Obsidian Dark (по умолч.)', v:{}},
+  winter:{name:'Winter Snowfall (Зимняя сборка)', v:{
+    fontBody:'manrope', fontHead:'montserrat', headWeight:800,
+    bg:'#07121f', gradOn:true, bg2:'#0f2c4b', bgAngle:180,
+    card:'#12263d', glassA:55, blur:22, accent:'#9fd8ff', accentText:'#06121f',
+    text:'#eaf6ff', muted:'#8fb0c9', border:'#bfe4ff', borderA:18, radius:22, glow:30,
+    fx:'snow', fxIntensity:60, fxSpeed:40, fxColor:'#ffffff', fxAuto:false}},
+  cyber:{name:'Cyber Mono (Ч/Б)', v:{
+    fontBody:'jetbrains', fontHead:'same', headWeight:800,
+    bg:'#000000', card:'#0d0d0d', glassA:70, blur:12, accent:'#ffffff', accentText:'#000000',
+    text:'#ffffff', muted:'#8a8a8a', border:'#ffffff', borderA:25, radius:2, glow:0,
+    fx:'matrix', fxIntensity:40, fxSpeed:50, fxColor:'#d9d9d9', fxAuto:false}},
+  emerald:{name:'Emerald Crypto', v:{
+    fontBody:'rubik', fontHead:'unbounded', headWeight:700,
+    bg:'#04110c', gradOn:true, bg2:'#06291b', bgAngle:160,
+    card:'#0b2018', glassA:60, blur:20, accent:'#2ee59d', accentText:'#03150d',
+    text:'#e8fff4', muted:'#7fb89e', border:'#2ee59d', borderA:20, radius:16, glow:45,
+    fx:'particles', fxIntensity:50, fxSpeed:40, fxColor:'#2ee59d', fxAuto:true}},
+  light:{name:'Clean Light', v:{
+    bg:'#f4f5f8', card:'#ffffff', glassA:80, blur:16, accent:'#111114', accentText:'#ffffff',
+    text:'#111114', muted:'#6b6b76', border:'#000000', borderA:10, radius:20, glow:0,
+    fx:'none'}}
+};
+const DEFAULT_THEME = {...BASE_THEME};
+function normTheme(raw){
+  if (typeof raw === 'string') { try { raw = JSON.parse(raw); } catch { raw = null; } }
+  const o = {...BASE_THEME};
+  if (!raw || typeof raw !== 'object') return o;
+  ['bg','bg2','card','accent','accentText','text','muted','border','fxColor'].forEach(k => {
+    const v = String(raw[k] ?? '').trim().toLowerCase();
+    if (/^#[0-9a-f]{6}$/.test(v)) o[k] = v;
+    else if (/^#[0-9a-f]{3}$/.test(v)) o[k] = '#' + [...v.slice(1)].map(c => c + c).join('');
+  });
+  const nm = (k, a, b) => {
+    if (raw[k] === null || raw[k] === undefined || raw[k] === '') return;
+    const v = Number(raw[k]);
+    if (Number.isFinite(v)) o[k] = Math.min(b, Math.max(a, v));
+  };
+  nm('fontScale',90,115); nm('glassA',0,100); nm('blur',0,40); nm('borderA',0,100); nm('radius',0,24);
+  nm('glow',0,100); nm('bgAngle',0,360); nm('fxIntensity',0,100); nm('fxSpeed',0,100);
+  if ([600,700,800,900].includes(Number(raw.headWeight))) o.headWeight = Number(raw.headWeight);
+  if ([1,2].includes(Number(raw.cols))) o.cols = Number(raw.cols);
+  if (BODY_FONTS.some(f => f[0] === raw.fontBody)) o.fontBody = raw.fontBody;
+  if (HEAD_FONTS.some(f => f[0] === raw.fontHead)) o.fontHead = raw.fontHead;
+  if (FX_LIST.some(f => f[0] === raw.fx)) o.fx = raw.fx;
+  if (typeof raw.gradOn === 'boolean') o.gradOn = raw.gradOn;
+  if (typeof raw.fxAuto === 'boolean') o.fxAuto = raw.fxAuto;
+  o.preset = (raw.preset === 'custom' || PRESETS[raw.preset]) ? raw.preset : 'custom';
+  return o;
+}
+
 const DEFAULT_SETTINGS = {
   id:1, banner_text:'', owner_username:OWNER_DEFAULT, channel_url:CHANNEL_DEFAULT,
   pay_belarusbank:true, pay_erip:true, pay_ru_card:false, pay_crypto:true, pay_stars:true,
   categories: DEFAULT_CATS,
+  theme_config: DEFAULT_THEME,
   order_template:'Здравствуйте! Хочу оформить заказ: {title}\nСумма: {price}\nОплата: {payment}'
 };
 
@@ -210,7 +339,7 @@ const plainFetch = (url, opts = {}) => {
   return fetch(url, opts);
 };
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { global: { fetch: plainFetch } });
-const S = { products:[], settings:{...DEFAULT_SETTINGS, categories:DEFAULT_CATS.map(c => ({...c}))}, cat:'all', cur:'BYN', admin:false };
+const S = { products:[], settings:{...DEFAULT_SETTINGS, categories:DEFAULT_CATS.map(c => ({...c}))}, cat:'all', cur:'BYN', admin:IS_ADMIN };
 
 /* ===== УТИЛИТЫ ===== */
 const $ = s => document.querySelector(s);
@@ -252,6 +381,191 @@ function sheet(html){
   return o;
 }
 
+/* ===== ТЕМА: ДВИЖОК ===== */
+const hex2rgb = h => [1,3,5].map(i => parseInt(h.slice(i, i + 2), 16));
+const rgba = (h, a) => { const [r,g,b] = hex2rgb(h); return `rgba(${r},${g},${b},${a})`; };
+const lum = h => { const [r,g,b] = hex2rgb(h); return (.2126*r + .7152*g + .0722*b) / 255; };
+function shiftHue(hex, deg){
+  const [r,g,b] = hex2rgb(hex).map(v => v / 255);
+  const mx = Math.max(r,g,b), mn = Math.min(r,g,b), L = (mx + mn) / 2, df = mx - mn;
+  let H = 0, Sat = 0;
+  if (df) {
+    Sat = L > .5 ? df / (2 - mx - mn) : df / (mx + mn);
+    H = mx === r ? (g - b) / df + (g < b ? 6 : 0) : mx === g ? (b - r) / df + 2 : (r - g) / df + 4;
+    H *= 60;
+  }
+  H = (H + deg + 360) % 360;
+  const f = n => {
+    const k = (n + H / 30) % 12, a = Sat * Math.min(L, 1 - L);
+    return Math.round(255 * (L - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0');
+  };
+  return '#' + f(0) + f(8) + f(4);
+}
+const haptic = k => { try { tg?.HapticFeedback?.impactOccurred(k); } catch {} };
+
+let gfKey = '';
+function loadFonts(list){
+  const uniq = [...new Set(list)];
+  const key = uniq.map(f => f.n).join('|');
+  if (key === gfKey) return;
+  gfKey = key;
+  let link = document.getElementById('gf');
+  if (!link) { link = document.createElement('link'); link.id = 'gf'; link.rel = 'stylesheet'; document.head.appendChild(link); }
+  link.href = 'https://fonts.googleapis.com/css2?' +
+    uniq.map(f => `family=${f.n.replace(/ /g, '+')}:wght@${f.min}..${f.max}`).join('&') + '&display=swap';
+}
+
+/* --- Canvas-эффекты --- */
+const FX = (() => {
+  const cv = document.getElementById('fx-canvas'), ctx = cv.getContext('2d');
+  const R = Math.random, CH = '01<>/{}$₮₿ΞABCDEF+=';
+  let c = {fx:'none', fxIntensity:50, fxSpeed:50, color:'#ffffff', dark:true, cols:[]};
+  let w = 0, h = 0, raf = 0, last = 0, tm = 0, items = [], spr = {};
+  const spd = () => .2 + c.fxSpeed / 100 * 2.3;
+  const area = () => Math.min(1.6, Math.max(.6, w * h / 329160));
+  function size(){
+    const d = Math.min(window.devicePixelRatio || 1, 1.5);
+    w = window.innerWidth; h = window.innerHeight;
+    cv.width = Math.round(w * d); cv.height = Math.round(h * d);
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+  }
+  function sprite(col, soft){
+    const k = col + soft;
+    if (spr[k]) return spr[k];
+    const s = document.createElement('canvas'); s.width = s.height = 128;
+    const g = s.getContext('2d'), [r,gg,b] = hex2rgb(col), a = x => `rgba(${r},${gg},${b},${x})`;
+    const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, a(1)); gr.addColorStop(soft ? .2 : .55, a(soft ? .5 : .95)); gr.addColorStop(1, a(0));
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    return spr[k] = s;
+  }
+  function drop(sz, init){
+    return {col:Math.floor(R() * Math.ceil(w / sz)), y:init ? R() * h : -R() * h * .3, v:50 + R() * 130, line:R() < .2, cell:-1, sz};
+  }
+  function build(){
+    ctx.clearRect(0, 0, w, h); items = [];
+    const I = c.fxIntensity / 100, A = area();
+    if (c.fx === 'snow') {
+      for (let i = 0, n = Math.round((10 + I * 150) * A); i < n; i++) items.push({x:R() * w, y:R() * h, z:R(), ph:R() * 6.28, f:.5 + R()});
+    } else if (c.fx === 'particles') {
+      for (let i = 0, n = Math.round((8 + I * 60) * A); i < n; i++) items.push({x:R() * w, y:R() * h, r:5 + R() * R() * 34, ph:R() * 6.28, vy:6 + R() * 16, vx:(R() - .5) * 8});
+    } else if (c.fx === 'matrix') {
+      const sz = 16, cols = Math.ceil(w / sz), n = Math.max(3, Math.round(cols * (.1 + I * .6)));
+      for (let i = 0; i < n; i++) items.push(drop(sz, true));
+    } else if (c.fx === 'aurora') {
+      for (let i = 0, n = 3 + Math.round(I * 3); i < n; i++) items.push({ph:R() * 6.28, sp:.4 + R() * .6, r:(.35 + R() * .3) * Math.max(w, h), k:i % 3, ax:.25 + R() * .3, ay:.2 + R() * .3});
+    }
+  }
+  function draw(dt){
+    const s = spd(), I = c.fxIntensity / 100;
+    if (c.fx === 'matrix') {
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(0, 0, w, h);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = c.color; ctx.textBaseline = 'top';
+      ctx.font = '13px "JetBrains Mono",ui-monospace,Menlo,monospace';
+      for (const d of items) {
+        const step = d.v * s * dt, x = d.col * d.sz;
+        d.y += step;
+        if (d.line) { ctx.globalAlpha = .5; ctx.fillRect(x + d.sz / 2, d.y - step - 1, 1, step + 2); }
+        else {
+          const cell = Math.floor(d.y / d.sz);
+          if (cell !== d.cell) { d.cell = cell; ctx.globalAlpha = .85; ctx.fillText(CH[(R() * CH.length) | 0], x + 1, cell * d.sz); }
+        }
+        if (d.y > h + 20) Object.assign(d, drop(d.sz, false));
+      }
+      ctx.globalAlpha = 1;
+      return;
+    }
+    ctx.clearRect(0, 0, w, h);
+    if (c.fx === 'snow') {
+      const wind = Math.sin(tm * .15) * 14;
+      for (const f of items) {
+        const z = f.z;
+        f.y += (14 + 60 * z) * s * dt;
+        f.x += wind * (.3 + z) * s * dt;
+        if (f.y > h + 10) { f.y = -10; f.x = R() * w; }
+        if (f.x > w + 20) f.x = -20; else if (f.x < -20) f.x = w + 20;
+        const x = f.x + Math.sin(tm * f.f * .8 + f.ph) * (8 + 22 * z), r = .8 + z * z * 4.2, near = z > .82;
+        const sz = near ? r * 3.2 : r * 2;
+        ctx.globalAlpha = near ? .55 : .3 + .5 * z;
+        ctx.drawImage(sprite(c.color, near), x - sz / 2, f.y - sz / 2, sz, sz);
+      }
+    } else if (c.fx === 'particles') {
+      ctx.globalCompositeOperation = c.dark ? 'lighter' : 'source-over';
+      const img = sprite(c.color, true);
+      for (const p of items) {
+        p.y -= p.vy * s * dt;
+        p.x += p.vx * s * dt + Math.sin(tm * .5 + p.ph) * .15;
+        if (p.y < -p.r * 2) { p.y = h + p.r * 2; p.x = R() * w; }
+        if (p.x < -50) p.x = w + 50; else if (p.x > w + 50) p.x = -50;
+        ctx.globalAlpha = .12 + .3 * (.5 + .5 * Math.sin(tm * .8 + p.ph));
+        const sz = p.r * 3;
+        ctx.drawImage(img, p.x - sz / 2, p.y - sz / 2, sz, sz);
+      }
+      ctx.globalCompositeOperation = 'source-over';
+    } else if (c.fx === 'aurora') {
+      ctx.globalAlpha = .1 + .3 * I;
+      for (const b of items) {
+        const x = (.5 + b.ax * Math.sin(tm * b.sp * .25 + b.ph)) * w, y = (.4 + b.ay * Math.cos(tm * b.sp * .21 + b.ph * 1.7)) * h, sz = b.r * 2;
+        ctx.drawImage(sprite(c.cols[b.k] || c.color, true), x - sz / 2, y - sz / 2, sz, sz);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+  function frame(ts){
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min(.05, (ts - last) / 1000 || .016);
+    last = ts; tm += dt * spd();
+    draw(dt);
+  }
+  function start(){ if (raf || c.fx === 'none' || document.hidden) return; last = performance.now(); raf = requestAnimationFrame(frame); }
+  function stop(){ cancelAnimationFrame(raf); raf = 0; }
+  function set(n){
+    const rebuild = n.fx !== c.fx || n.fxIntensity !== c.fxIntensity || n.color !== c.color;
+    if (n.color !== c.color) spr = {};
+    c = n;
+    if (c.fx === 'none') { stop(); ctx.clearRect(0, 0, w, h); items = []; return; }
+    if (rebuild) build();
+    start();
+  }
+  document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { size(); if (c.fx !== 'none') build(); }, 150); });
+  size();
+  return {set};
+})();
+
+let lastTheme = '';
+function applyTheme(t){
+  const key = JSON.stringify(t);
+  if (key === lastTheme) return;
+  lastTheme = key;
+  const d = document.documentElement, set = (k, v) => d.style.setProperty(k, v);
+  const fb = FONTS[t.fontBody], fh = t.fontHead === 'same' ? fb : FONTS[t.fontHead];
+  loadFonts([fb, fh]);
+  set('--font-body', fb.css); set('--font-head', fh.css);
+  set('--font-scale', t.fontScale / 100); set('--head-w', t.headWeight);
+  set('--bg', t.bg); set('--bg-grad', t.gradOn ? `linear-gradient(${t.bgAngle}deg,${t.bg},${t.bg2})` : 'none');
+  set('--card', t.card); set('--glass', rgba(t.card, t.glassA / 100)); set('--sheet', rgba(t.card, .94));
+  set('--dock', rgba(t.card, Math.max(t.glassA, 45) / 100)); set('--toast', rgba(t.card, .96));
+  set('--blur', t.blur + 'px');
+  set('--accent', t.accent); set('--accent-text', t.accentText);
+  set('--text', t.text); set('--muted', t.muted); set('--border', t.border); set('--stroke', rgba(t.border, t.borderA / 100));
+  set('--soft', rgba(t.text, .05)); set('--soft2', rgba(t.text, .12));
+  set('--radius', t.radius + 'px'); set('--r-card', t.radius + 'px'); set('--r-sheet', (t.radius + 4) + 'px');
+  set('--r-in', Math.round(t.radius * .6) + 'px'); set('--r-pill', t.radius >= 24 ? '999px' : t.radius + 'px');
+  set('--glow', t.glow); set('--accent-glow', rgba(t.accent, .6));
+  set('--glow-sh', t.glow ? `0 0 ${Math.round(t.glow * .45)}px ${Math.round(t.glow * .06)}px ${rgba(t.accent, Math.min(.75, .2 + t.glow / 160))}` : '0 0 0 transparent');
+  set('--cols', t.cols); d.dataset.cols = t.cols;
+  try { tg?.setHeaderColor?.(t.bg); tg?.setBackgroundColor?.(t.bg); tg?.setBottomBarColor?.(t.bg); } catch {}
+  const col = t.fxAuto ? t.accent : t.fxColor;
+  FX.set({fx:t.fx, fxIntensity:t.fxIntensity, fxSpeed:t.fxSpeed, color:col, dark:lum(t.bg) < .5,
+          cols:[col, shiftHue(col, 55), shiftHue(col, -55)]});
+}
+const THEME_CACHE = 'criptle_theme_v1';
+const cacheTheme = t => { try { localStorage.setItem(THEME_CACHE, JSON.stringify(t)); } catch {} };
+const readThemeCache = () => { try { const v = localStorage.getItem(THEME_CACHE); return v ? normTheme(v) : null; } catch { return null; } };
+
 /* ===== РАЗДЕЛЫ ===== */
 function parseCats(v){
   let arr = v;
@@ -268,6 +582,7 @@ function normalizeSettings(raw){
   out.owner_username = clean(out.owner_username).replace(/^@/, '') || OWNER_DEFAULT;
   out.channel_url = clean(out.channel_url) || CHANNEL_DEFAULT;
   out.categories = parseCats(out.categories);
+  out.theme_config = normTheme(out.theme_config);
   return out;
 }
 async function loadAll(){
@@ -278,6 +593,7 @@ async function loadAll(){
   if (p.error) toast('Ошибка загрузки товаров: ' + p.error.message); else S.products = p.data || [];
   if (s.error) { console.error(s.error); toast('Настройки: ' + s.error.message); }
   S.settings = normalizeSettings(s.error ? null : s.data);
+  if (!s.error) { cacheTheme(S.settings.theme_config); if (!T) applyTheme(S.settings.theme_config); }
   if (p.error) console.error(p.error);
 }
 
@@ -301,7 +617,7 @@ function cardHTML(p){
     </div>` : '';
   return `
   <article class="card glass">
-    <div class="cover">${cover}${badge ? `<span class="badge glass">${esc(badge)}</span>` : ''}</div>
+    <div class="cover" data-act="open" data-id="${p.id}">${cover}${badge ? `<span class="badge glass">${esc(badge)}</span>` : ''}</div>
     <div class="body">
       <h3>${esc(p.title)}</h3>
       <p>${esc(p.description || '')}</p>
@@ -329,7 +645,10 @@ function renderShop(){
   $('#grid').innerHTML = list.length ? list.map(cardHTML).join('') : '<div class="empty">Товаров пока нет</div>';
   $('#ownerTag').textContent = '@' + ownerName();
 }
-function applyAdminUI(){ $('#gear').hidden = !S.admin; }
+function applyAdminUI(){
+  if (!S.admin) { $('#gear')?.remove(); return; }
+  $('#gear').hidden = false;
+}
 
 /* ===== НАВИГАЦИЯ ===== */
 function go(to){
@@ -361,7 +680,7 @@ function openProduct(id){
   const o = sheet(`
     <div class="sheet-h"><h3>${esc(p.title)}</h3><button class="mini" data-close>✕</button></div>
     ${p.image_url ? `<img class="preview" src="${esc(p.image_url)}" alt="">` : ''}
-    <p style="font-size:15px;line-height:1.55;white-space:pre-wrap;margin:0 0 16px">${esc(p.description || '')}</p>
+    <p style="font-size:calc(15px*var(--font-scale));line-height:1.55;white-space:pre-wrap;margin:0 0 16px">${esc(p.description || '')}</p>
     <div class="price-view"><b>${fmt(p.price, starsOf(p))}</b>${p.old_price ? `<s>${fmt(p.old_price)}</s>` : ''}</div>
     <div class="field"><label>Способ оплаты</label></div>
     ${methods.length
@@ -393,18 +712,31 @@ async function order(p, key){
 
 /* ===== АДМИНКА ===== */
 function openAdmin(tab = 'prod', id = null){
-  sheet(`
+  if (!S.admin) return;
+  const o = sheet(`
     <div class="sheet-h"><h3>Админ-панель</h3><button class="mini" data-close>✕</button></div>
     <div class="tabs2">
       <button class="pill glass ${tab === 'prod' ? 'sel' : ''}" data-act="admtab" data-t="prod">+ Товар / Редактирование</button>
       <button class="pill glass ${tab === 'set' ? 'sel' : ''}" data-act="admtab" data-t="set">Настройки</button>
+      <button class="pill glass ${tab === 'theme' ? 'sel' : ''}" data-act="admtab" data-t="theme">Кастомизация</button>
     </div>
     <div id="admBody"></div>`);
+  const body = o.querySelector('#admBody');
+  body.addEventListener('input', themeInput);
+  body.addEventListener('change', themeInput);
+  // при закрытии панели несохранённый черновик темы откатывается
+  const obs = new MutationObserver(() => {
+    if (document.body.contains(o)) return;
+    obs.disconnect(); T = null; applyTheme(S.settings.theme_config);
+  });
+  obs.observe(document.body, {childList:true});
   admTab(tab, id);
 }
 function admTab(t, id = null){
+  if (!S.admin) return;
   const body = $('#admBody');
   if (!body) return;
+  body.closest('.overlay').classList.toggle('peek', t === 'theme');
   if (t === 'prod') {
     const p = S.products.find(x => String(x.id) === String(id)) || null;
     body.innerHTML = prodFormHTML(p);
@@ -414,10 +746,129 @@ function admTab(t, id = null){
       e.target.value = '';
       if (f) openCropper(f);
     });
+  } else if (t === 'theme') {
+    if (!T) T = {...S.settings.theme_config};
+    body.innerHTML = themeFormHTML();
+    syncThemeForm();
   } else {
     body.innerHTML = setFormHTML(S.settings) + catsBlockHTML();
   }
 }
+
+/* ===== КАСТОМИЗАЦИЯ ===== */
+let T = null; // черновик темы (живой предпросмотр)
+const colorField = (k, l) => `
+  <div class="field"><label>${l}</label>
+    <div class="colrow"><input type="color" data-th="${k}"><input type="text" data-hex="${k}" maxlength="7" spellcheck="false" autocapitalize="off" autocomplete="off"></div>
+  </div>`;
+const rangeField = (k, l, min, max, unit = '', step = 1) => `
+  <div class="field"><label>${l}: <output data-o="${k}" data-u="${unit}"></output></label>
+    <input type="range" data-th="${k}" min="${min}" max="${max}" step="${step}"></div>`;
+const selectField = (k, l, opts, num) => `
+  <div class="field"><label>${l}</label>
+    <select data-th="${k}" ${num ? 'data-num="1"' : ''}>${opts.map(([v, n]) => `<option value="${v}">${esc(n)}</option>`).join('')}</select></div>`;
+const toggleField = (k, l) => `
+  <label class="check"><span>${l}</span><input type="checkbox" data-th="${k}"><span class="sw"></span></label>`;
+
+function themeFormHTML(){
+  return `
+    <div class="sec">Пресеты</div>
+    <div class="presets">${Object.entries(PRESETS).map(([k, p]) => {
+      const v = {...BASE_THEME, ...p.v};
+      return `<button class="pre" data-act="preset" data-k="${k}"><i style="background:linear-gradient(135deg,${v.bg} 50%,${v.accent} 50%)"></i>${esc(p.name)}</button>`;
+    }).join('')}</div>
+
+    <div class="sec">Шрифты</div>
+    <div class="fprev"><b>criptle — Заголовок 1 290 ₽</b><span>Основной текст: съешь ещё этих мягких французских булок</span></div>
+    ${selectField('fontBody', 'Основной шрифт интерфейса', BODY_FONTS)}
+    ${selectField('fontHead', 'Акцентный шрифт заголовков и цен', HEAD_FONTS)}
+    ${rangeField('fontScale', 'Масштаб текста', 90, 115, '%')}
+    ${selectField('headWeight', 'Насыщенность заголовков', [[600,'600'],[700,'700'],[800,'800'],[900,'900']], true)}
+
+    <div class="sec">Цвета</div>
+    ${colorField('bg', 'Основной фон (--bg)')}
+    ${toggleField('gradOn', 'Градиент фона')}
+    ${colorField('bg2', 'Второй цвет градиента')}
+    ${rangeField('bgAngle', 'Угол градиента', 0, 360, '°')}
+    ${colorField('card', 'Фон карточек и нижнего меню (--card)')}
+    ${rangeField('glassA', 'Прозрачность стекла (плотность)', 0, 100, '%')}
+    ${rangeField('blur', 'Размытие (blur)', 0, 40, 'px')}
+    ${colorField('accent', 'Акцент кнопок и активных элементов (--accent)')}
+    ${colorField('accentText', 'Цвет текста на кнопках (--accent-text)')}
+    ${colorField('text', 'Основной текст (--text)')}
+    ${colorField('muted', 'Второстепенный текст (--muted)')}
+    ${colorField('border', 'Цвет границ (--border)')}
+    ${rangeField('borderA', 'Яркость границ', 0, 100, '%')}
+
+    <div class="sec">Геометрия</div>
+    ${rangeField('radius', 'Скругление углов', 0, 24, 'px')}
+    ${rangeField('glow', 'Свечение кнопок', 0, 100, '%')}
+    ${selectField('cols', 'Плотность сетки товаров', [[1,'1 колонка'],[2,'2 колонки']], true)}
+
+    <div class="sec">Эффект заднего плана</div>
+    ${selectField('fx', 'Эффект', FX_LIST)}
+    ${rangeField('fxIntensity', 'Интенсивность / количество', 0, 100, '%')}
+    ${rangeField('fxSpeed', 'Скорость движения', 0, 100, '%')}
+    ${toggleField('fxAuto', 'Цвет частиц = цвет акцента')}
+    ${colorField('fxColor', 'Цвет частиц')}
+
+    <button class="btn-main" data-act="savetheme">Сохранить оформление</button>
+    <button class="btn-sec" data-act="resettheme">Сбросить по умолчанию</button>
+    <p class="note">Изменения видны сразу, но другим пользователям попадут только после сохранения.</p>`;
+}
+function syncThemeForm(){
+  const body = $('#admBody');
+  if (!body || !T) return;
+  body.querySelectorAll('[data-th]').forEach(el => {
+    const v = T[el.dataset.th];
+    if (el.type === 'checkbox') el.checked = !!v; else el.value = v;
+  });
+  body.querySelectorAll('[data-hex]').forEach(el => { if (document.activeElement !== el) el.value = T[el.dataset.hex]; });
+  body.querySelectorAll('[data-o]').forEach(el => { el.textContent = T[el.dataset.o] + el.dataset.u; });
+  body.querySelectorAll('.pre').forEach(b => b.classList.toggle('sel', b.dataset.k === T.preset));
+}
+function setT(k, v){
+  T[k] = v;
+  T.preset = 'custom';
+  applyTheme(T);
+  syncThemeForm();
+}
+function themeInput(e){
+  if (!T) return;
+  const el = e.target;
+  if (el.dataset.hex) {
+    let v = el.value.trim().toLowerCase();
+    if (v[0] !== '#') v = '#' + v;
+    if (/^#[0-9a-f]{6}$/.test(v)) setT(el.dataset.hex, v);
+    return;
+  }
+  const k = el.dataset.th;
+  if (!k) return;
+  const v = el.type === 'checkbox' ? el.checked
+          : (el.type === 'range' || el.dataset.num) ? Number(el.value) : el.value;
+  if (T[k] !== v) setT(k, v);
+}
+function pickPreset(k){
+  const p = PRESETS[k];
+  if (!p) return;
+  T = {...BASE_THEME, ...p.v, fontScale:T.fontScale, cols:T.cols, preset:k};
+  applyTheme(T); syncThemeForm();
+}
+function resetTheme(){
+  T = {...DEFAULT_THEME};
+  applyTheme(T); syncThemeForm();
+  toast('Сброшено. Нажмите «Сохранить оформление»');
+}
+async function saveTheme(){
+  if (!S.admin || !T) return;
+  const clean_ = normTheme(T);
+  const {error} = await sb.from('store_settings').upsert({id:1, theme_config:clean_});
+  if (error) return toast('Ошибка: ' + error.message);
+  S.settings.theme_config = clean_;
+  cacheTheme(clean_);
+  toast('Оформление сохранено');
+}
+
 function prodFormHTML(p){
   const v = p || {title:'',category:S.settings.categories[0]?.key || 'soft',price:'',price_stars:null,old_price:null,badge:'',description:'',video_url:'',image_url:'',is_active:true,is_featured:false};
   return `
@@ -480,6 +931,7 @@ function catsBlockHTML(){
     </div>`;
 }
 async function persistCats(list){
+  if (!S.admin) return;
   const {error} = await sb.from('store_settings').upsert({id:1, categories:list});
   if (error) { toast('Ошибка: ' + error.message); return false; }
   S.settings.categories = list;
@@ -507,6 +959,7 @@ async function catDel(key){
 }
 
 async function saveProduct(){
+  if (!S.admin) return;
   const g = id => document.getElementById(id);
   const title = g('f_title').value.trim();
   if (!title) return toast('Укажите название');
@@ -533,6 +986,7 @@ async function saveProduct(){
   await loadAll(); renderShop(); admTab('prod', null);
 }
 async function saveSettings(){
+  if (!S.admin) return;
   const g = id => document.getElementById(id);
   const payload = {
     id: 1,
@@ -549,28 +1003,12 @@ async function saveSettings(){
   renderShop();
 }
 async function delProduct(id){
+  if (!S.admin) return;
   if (!(await ask('Удалить товар?'))) return;
   const {error} = await sb.from('products').delete().eq('id', id);
   if (error) return toast('Ошибка: ' + error.message);
   toast('Товар удалён');
   await loadAll(); renderShop();
-}
-
-/* ===== СЕКРЕТНЫЙ ВХОД (резервный, с ПК) ===== */
-function openLogin(){
-  sheet(`
-    <div class="sheet-h"><h3>Вход администратора</h3><button class="mini" data-close>✕</button></div>
-    <div class="field"><label>Пароль</label><input id="pw" type="password" autocomplete="off"></div>
-    <button class="btn-main" data-act="dologin">Войти</button>`);
-  setTimeout(() => $('#pw')?.focus(), 50);
-}
-function doLogin(){
-  const pw = $('#pw').value;
-  if (pw !== FALLBACK_PASS) return toast('Неверный пароль');
-  S.admin = true;
-  $('#pw').closest('.overlay').remove();
-  applyAdminUI(); renderShop();
-  toast('Режим администратора');
 }
 
 /* ===== ОБРАБОТКА КЛИКОВ ===== */
@@ -590,18 +1028,30 @@ const A = {
   pickfile: () => $('#f_file').click(),
   saveprod: saveProduct,
   savesets: saveSettings,
-  dologin: doLogin,
+  savetheme: saveTheme,
+  resettheme: resetTheme,
+  preset: el => pickPreset(el.dataset.k),
   catadd:    () => catAdd(),
   catrename: el => catRename(el.dataset.key),
   catdel:    el => catDel(el.dataset.key),
   chan:    () => openLink(channelUrl()),
   contact: () => openLink(`https://t.me/${ownerName()}`)
 };
+const ADMIN_ACTS = new Set(['edit','del','settings','admtab','pickfile','saveprod','savesets','savetheme','resettheme','preset','catadd','catrename','catdel']);
+const MEDIUM_TAPS = '[data-act="saveprod"],[data-act="savesets"],[data-act="savetheme"],[data-order]';
+// тактильный отклик Telegram: light — на любые нажатия, medium — на покупку/сохранение
+document.addEventListener('click', e => {
+  const b = e.target.closest('button,[data-act],[data-pay]');
+  if (!b || b.disabled) return;
+  haptic(b.matches(MEDIUM_TAPS) ? 'medium' : 'light');
+}, true);
 document.addEventListener('click', e => {
   const closeBtn = e.target.closest('[data-close]');
   if (closeBtn) { closeBtn.closest('.overlay')?.remove(); return; }
   const el = e.target.closest('[data-act]');
-  if (el && A[el.dataset.act]) A[el.dataset.act](el);
+  if (!el || !A[el.dataset.act]) return;
+  if (ADMIN_ACTS.has(el.dataset.act) && !S.admin) return;
+  A[el.dataset.act](el);
 });
 
 /* ===== КРОППЕР + ЗАГРУЗКА В STORAGE ===== */
@@ -641,24 +1091,11 @@ function openCropper(file){
 }
 
 /* ===== СТАРТ ===== */
-let logoTaps = 0, logoTimer = null;
-$('#logo').addEventListener('click', () => {
-  logoTaps++;
-  clearTimeout(logoTimer);
-  logoTimer = setTimeout(() => { logoTaps = 0; }, 1500);
-  if (logoTaps >= 5) {
-    logoTaps = 0;
-    if (S.admin) toast('Вы уже в режиме администратора');
-    else openLogin();
-  }
-});
-
 (async function init(){
   tg?.ready();
   tg?.expand();
-  const uid = tg?.initDataUnsafe?.user?.id;
-  S.admin = !!uid && Number(uid) === Number(ADMIN_TG_ID);
   applyAdminUI();
+  applyTheme(readThemeCache() || DEFAULT_THEME);
   await loadAll();
   renderShop();
   go('shop');
